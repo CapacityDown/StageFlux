@@ -7,7 +7,7 @@ Follow [WORKFLOW.md](WORKFLOW.md) for the version-branch workflow shared with Ro
 ## Build
 
 1. Install the .NET SDK (the regression test runner targets .NET 9).
-2. Install R.E.P.O. **0.5.1** (Unity 6), MenuLib **2.6.2**, and REPOConfig **1.2.7**. Copy MenuLib's `MenuLib.dll` into this project's `lib` directory. These dependencies are not bundled in this repository or the Stage Flux release DLL.
+2. Install R.E.P.O. **0.5.2** (currently validated; **0.5.4** verification awaits the local game update), MenuLib **2.6.3**, and REPOConfig **1.3.0**. Copy MenuLib's `MenuLib.dll` into this project's `lib` directory. These dependencies are not bundled in this repository or the Stage Flux release DLL.
 3. Set `RepoGameManagedDir` to the installed game's `REPO_Data/Managed` directory. Use `-p:RepoGameManagedDir="..."` on build commands, or create the Git-ignored `Directory.Repo.props` locally:
 
 ```xml
@@ -53,6 +53,8 @@ configuration-based; it does not promise live target/resource availability.
 
 Migration notes and the required in-game acceptance checks are in [docs/GAME_0_5_MIGRATION.md](docs/GAME_0_5_MIGRATION.md).
 The current patch-level audit is in [docs/GAME_0_5_1_VALIDATION.md](docs/GAME_0_5_1_VALIDATION.md).
+The newer dependency audit and pending 0.5.4 verification are in
+[docs/LATEST_COMPATIBILITY_2026_11_30.md](docs/LATEST_COMPATIBILITY_2026_11_30.md).
 
 Manual UI checks:
 

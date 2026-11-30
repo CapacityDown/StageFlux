@@ -44,9 +44,12 @@ Newer user instructions take precedence over the current version or profile.
   Use `node tools/build-stageflux.mjs` for main-project builds so successful and
   failed attempts both advance the cumulative Events UI build number. Commit
   the counter and sanitized ledger together; test-only builds do not count.
-  Compile against installed R.E.P.O. v0.5.1 assemblies and require zero warnings
+  Compile against installed R.E.P.O. assemblies and require zero warnings
   and errors in Release. Run the regression suite for code changes; distinguish
   offline validation from live-game and vanilla-client multiplayer testing.
+  As of 2026-11-30, the local installation is v0.5.2; the requested latest
+  target is v0.5.4. Do not mark v0.5.4 validated until that installation is updated
+  and both the build and installed-game contract checks have been repeated.
 - Back up replaced package/deployment files. Update `package/StagePhysicsEvents.dll`
   and deploy to **SF_TEST**, not the previously used Default profile. Preserve
   user configuration and verify build/package/deploy SHA-256 equality.

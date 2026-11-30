@@ -121,7 +121,8 @@ internal static class Game050Contracts
         using var manifest = System.Text.Json.JsonDocument.Parse(File.ReadAllText(Path.Combine(root, "package/manifest.json")));
         Verify(manifest.RootElement.GetProperty("version_number").GetString() == "5.0.0", "Manifest release version");
         string[] required = manifest.RootElement.GetProperty("dependencies").EnumerateArray().Select(e => e.GetString()!).ToArray();
-        Verify(required.Contains("REPOModding-MenuLib-2.6.2") && required.Contains("REPOModding-REPOConfig-1.2.7"),
+        Verify(required.Contains("BepInEx-BepInExPack-5.4.2305") &&
+            required.Contains("REPOModding-MenuLib-2.6.3") && required.Contains("REPOModding-REPOConfig-1.3.0"),
             "Manifest requires Unity 6 compatible menu dependencies");
         Verify(!required.Any(d => d.Contains("RoleShuffle") || d.Contains("EliteEnemyVariants")), "Integration mods remain optional");
         var plugin = mod.GetTypes().Single(t => t.Name == "StagePhysicsEventsPlugin");
@@ -130,12 +131,57 @@ internal static class Game050Contracts
         Verify((string)identity.ConstructorArguments[2].Value == "5.0.0", "Plugin release version");
         var menuDependency = plugin.CustomAttributes.Single(a => a.AttributeType.FullName == "BepInEx.BepInDependency");
         Verify((string)menuDependency.ConstructorArguments[0].Value == "nickklmao.menulib" &&
-            (string)menuDependency.ConstructorArguments[1].Value == "2.6.2", "Require the updated MenuLib at load time");
+            (string)menuDependency.ConstructorArguments[1].Value == "2.6.3", "Require the updated MenuLib at load time");
         using var menuLibrary = ModuleDefinition.ReadModule(Path.Combine(root, "lib/MenuLib.dll"), parameters);
         var menuIdentity = menuLibrary.GetTypes().SelectMany(type => type.CustomAttributes)
             .Single(attribute => attribute.AttributeType.FullName == "BepInEx.BepInPlugin");
         Verify((string)menuIdentity.ConstructorArguments[0].Value == "nickklmao.menulib" &&
-            (string)menuIdentity.ConstructorArguments[2].Value == "2.6.2", "Build reference is the actual MenuLib 2.6.2 plugin");
+            (string)menuIdentity.ConstructorArguments[2].Value == "2.6.3", "Build reference is the actual MenuLib 2.6.3 plugin");
+        string configPath = dependencies.Single(path => Path.GetFileName(path) == "REPOConfig.dll");
+        using var configLibrary = ModuleDefinition.ReadModule(configPath, parameters);
+        var configPlugin = configLibrary.GetTypes().Single(type => type.CustomAttributes.Any(attribute =>
+            attribute.AttributeType.FullName == "BepInEx.BepInPlugin"));
+        var configIdentity = configPlugin.CustomAttributes.Single(attribute => attribute.AttributeType.FullName == "BepInEx.BepInPlugin");
+        Verify((string)configIdentity.ConstructorArguments[0].Value == "nickklmao.repoconfig" &&
+            (string)configIdentity.ConstructorArguments[2].Value == "1.3.0", "Audit uses the actual REPOConfig 1.3.0 plugin");
+        var configMenuDependency = configPlugin.CustomAttributes.Single(attribute => attribute.AttributeType.FullName == "BepInEx.BepInDependency" &&
+            (string)attribute.ConstructorArguments[0].Value == "nickklmao.menulib");
+        Verify(Version.TryParse((string)configMenuDependency.ConstructorArguments[1].Value, out var configMinimumMenu) &&
+            configMinimumMenu <= new Version(2, 6, 3), "Updated MenuLib satisfies REPOConfig's compiled minimum dependency");
+
+        // MenuLib now uses the native interactability flag when deciding whether a
+        // covered popup can react to Escape. Check this reflection-only game member.
+        Verify(FindType("MenuPage")?.Properties.Any(property => property.Name == "isInteractable" &&
+            property.PropertyType.FullName == "System.Boolean" && property.GetMethod != null) == true,
+            "MenuLib popup layering has its native interactability property");
+        var popupUpdate = menuLibrary.GetTypes().Single(type => type.FullName == "MenuLib.MonoBehaviors.REPOPopupPage")
+            .Methods.Single(method => method.Name == "Update");
+        Verify(popupUpdate.Body.Instructions.Any(instruction => instruction.Operand is FieldReference field &&
+            field.Name == "menuPage_IsInteractable"), "Updated popup Escape handling reads native interactability");
+        var reflectionSetup = menuLibrary.GetTypes().Single(type => type.FullName == "MenuLib.REPOReflection")
+            .Methods.Single(method => method.Name == ".cctor").Body.Instructions;
+        int reflectionContracts = 0;
+        for (int index = 0; index + 3 < reflectionSetup.Count; index++)
+        {
+            if (reflectionSetup[index].OpCode.Code != Mono.Cecil.Cil.Code.Ldtoken ||
+                reflectionSetup[index].Operand is not TypeReference nativeType ||
+                reflectionSetup[index + 2].OpCode.Code != Mono.Cecil.Cil.Code.Ldstr) continue;
+            string memberName = (string)reflectionSetup[index + 2].Operand;
+            var lookup = reflectionSetup.Skip(index + 3).Take(3).Select(instruction => instruction.Operand)
+                .OfType<MethodReference>().FirstOrDefault(method => method.DeclaringType.FullName == "HarmonyLib.AccessTools");
+            if (lookup == null) continue;
+            reflectionContracts++;
+            var native = FindType(nativeType.FullName);
+            bool found = lookup.Name switch
+            {
+                "Field" => native?.Fields.Any(field => field.Name == memberName) == true,
+                "Property" => native?.Properties.Any(property => property.Name == memberName && property.GetMethod != null) == true,
+                "Method" => native?.Methods.Count(method => method.Name == memberName) == 1,
+                _ => false
+            };
+            Verify(found, "MenuLib reflected game contract: " + nativeType.FullName + "." + memberName);
+        }
+        Verify(reflectionContracts == 22, "All updated MenuLib reflection lookups are audited");
 
         Verify(FindType("MenuScrollBox")?.Fields.Any(f => f.Name == "scrollWheelStep" && f.FieldType.Name == "Single") == true,
             "Native wheel-step setting exists");
