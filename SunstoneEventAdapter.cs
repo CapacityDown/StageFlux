@@ -175,7 +175,8 @@ internal sealed class SunstoneEventAdapter
                 while (Valid(generation) && Time.time < due) yield return null;
                 if (!Valid(generation) || Time.time >= deadline) yield break;
                 if (SunstoneEventPolicy.WaveCapacity(1, settings.MaximumActive.Value,
-                    _sources.FindAll(source => source.Effect == StageEffect.Rockfall && source.Object != null).Count) == 0)
+                    _sources.FindAll(source => source.Effect == StageEffect.Rockfall && source.Object != null).Count,
+                    SunstoneEventPolicy.RockMaximumActive) == 0)
                 { capacitySkipped++; continue; }
                 if (selected == null)
                 {
@@ -197,7 +198,7 @@ internal sealed class SunstoneEventAdapter
         }
         if (!Valid(generation)) yield break;
         StagePhysicsEventsPlugin.ModLogger.LogDebug(
-            $"Rockfall wave created {created}/{totalRequested} rock(s) in one room; showers={showers}, room={selected?.Id ?? 0}, active-cap skips={capacitySkipped}.");
+            $"Rockfall wave created {created}/{totalRequested} rock(s) in one room; showers={showers}, room={selected?.Id ?? 0}, occupied={selected?.Occupied ?? false}, active-cap skips={capacitySkipped}.");
         if (created == 0 && capacitySkipped == 0 && _warned.Add(StageEffect.Rockfall))
             StagePhysicsEventsPlugin.ModLogger.LogWarning("Rockfall wave skipped: no clear overhead position in an eligible room met the configured player distance.");
     }

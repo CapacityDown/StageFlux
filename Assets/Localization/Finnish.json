@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Vaihtaa kahden sopivan elossa olevan pelaajan paikat.",
   "Shares part of one player's damage with other living players.": "Jakaa osan yhden pelaajan saamasta vahingosta muille elossa oleville pelaajille.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Luo väliaikaisia kristallipilviä, jotka lataavat sisään tuotuja akkuesineitä.",
-  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "Jokaisella aallolla kiviä putoaa 1–3 ryöppynä yhteen satunnaiseen huoneeseen millä tahansa kartalla. Turvattomat paikat ohitetaan.",
+  "Drops repeated rock showers into one room, prioritizing rooms with living players. Uses standard rock effects and sounds.": "Pudottaa kiviä toistuvasti yhteen huoneeseen ja suosii huoneita, joissa on eläviä pelaajia. Käyttää pelin tavallisia kivitehosteita ja ääniä.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Luo satunnaisia violetteja kristallipurkauksia, jotka pyörittävät läheisiä valittuja kohteita hetken.",
   "Requires an available enemy on the stage.": "Vaatii kentällä käytettävissä olevan vihollisen.",
   "Could not save. Retry or cancel.": "Tallennus epäonnistui. Yritä uudelleen tai peruuta."

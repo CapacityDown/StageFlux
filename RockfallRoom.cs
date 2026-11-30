@@ -13,6 +13,7 @@ internal sealed class RockfallRoom
 
     private RockfallRoom(RoomVolume room) { _room = room; }
     internal int Id => _room != null ? _room.GetInstanceID() : 0;
+    internal bool Occupied { get; private set; }
 
     internal static List<RockfallRoom> Collect()
     {
@@ -35,7 +36,26 @@ internal sealed class RockfallRoom
             int other = Random.Range(0, index + 1);
             (result[index], result[other]) = (result[other], result[index]);
         }
-        return result;
+        // Stable partition preserves random order within both groups. Every occupied
+        // room is attempted before unoccupied rooms, even when its first point fails.
+        HashSet<RoomVolume> occupied = new();
+        foreach (PlayerAvatar player in SemiFunc.PlayerGetList())
+        {
+            if (!PlayerAvatarState.IsLiving(player) || RoleShuffleCompatibility.IsTricksterDecoy(player) ||
+                StagePhysicsEffectCarrierUtility.IsInternalCarrier(player)) continue;
+            // Current position takes precedence over the native periodic room list,
+            // which can briefly still contain the room a player just left.
+            bool located = false;
+            foreach (RockfallRoom room in result)
+                if (room.Contains(player.transform.position + Vector3.up * 0.25f))
+                { occupied.Add(room._room); located = true; }
+            if (!located && player.RoomVolumeCheck != null && player.RoomVolumeCheck.CurrentRooms != null)
+                foreach (RoomVolume room in player.RoomVolumeCheck.CurrentRooms)
+                    if (room != null) occupied.Add(room);
+        }
+        foreach (RockfallRoom room in result)
+            room.Occupied = occupied.Contains(room._room);
+        return SunstoneEventPolicy.OccupiedFirst(result, room => room.Occupied);
     }
 
     internal bool TryGetFloor(out Vector3 floor)

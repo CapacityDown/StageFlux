@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Scambia la posizione di due giocatori vivi idonei.",
   "Shares part of one player's damage with other living players.": "Condivide parte dei danni di un giocatore con gli altri giocatori vivi.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Crea nuvole di cristallo temporanee che ricaricano gli oggetti a batteria portati al loro interno.",
-  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "A ogni ondata, da 1 a 3 piogge di rocce cadono in una sola stanza scelta a caso, su qualsiasi mappa. Le posizioni non sicure vengono saltate.",
+  "Drops repeated rock showers into one room, prioritizing rooms with living players. Uses standard rock effects and sounds.": "Fa cadere piogge di rocce ripetute in una stanza, dando priorità a quelle con giocatori vivi. Usa gli effetti e i suoni standard delle rocce.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Crea esplosioni casuali di cristallo viola che fanno ruotare brevemente i bersagli vicini selezionati.",
   "Requires an available enemy on the stage.": "Richiede un nemico disponibile nel livello.",
   "Could not save. Retry or cancel.": "Salvataggio non riuscito. Riprova o annulla."

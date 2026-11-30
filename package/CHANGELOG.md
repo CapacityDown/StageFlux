@@ -1,7 +1,7 @@
 ## v5.0.0
 - Updated for R.E.P.O. v0.5.4.
 - Updated the menu and configuration dependencies.
-- Made Rockfall available on every map, concentrating repeated rock showers in one randomly chosen room each wave.
+- Made Rockfall available on every map, prioritizing rooms with players and concentrating heavier rock showers in one room each wave.
 - Fixed Door Chaos failing to close doors.
 - Added a Roles-style Events menu with event descriptions, host-controlled event toggles, and selection presets.
 - Matched the Events menu appearance to Roles and added translations that follow the game's language setting.

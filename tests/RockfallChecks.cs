@@ -63,6 +63,34 @@ internal static class RockfallChecks
             "Outdoor spawns lower to the selected room volume without bypassing clearance");
         check(SunstoneEventPolicy.RockShowersMin == 1 && SunstoneEventPolicy.RockShowersMax == 3 &&
             SunstoneEventPolicy.RockShowerDuration == 3f, "Native shower count and fall duration retained");
+        check(roomSource.Contains("PlayerAvatarState.IsLiving") && roomSource.Contains("IsTricksterDecoy") &&
+            roomSource.Contains("IsInternalCarrier(player)") && roomSource.Contains("!located && player.RoomVolumeCheck"),
+            "Occupied priority uses living real players and current geometry before the native room-list fallback");
+        check(roomSource.Contains("SunstoneEventPolicy.OccupiedFirst(result, room => room.Occupied)"),
+            "Production room collection uses tested stable occupied-first ordering");
+        for (int mask = 0; mask < 256; mask++)
+        for (int rotation = 0; rotation < 8; rotation++)
+        {
+            var rooms = Enumerable.Range(0, 8).Select(index => (index + rotation) % 8).ToList();
+            bool IsOccupied(int room) => (mask & (1 << room)) != 0;
+            var ordered = SunstoneEventPolicy.OccupiedFirst(rooms, IsOccupied);
+            check(ordered.SequenceEqual(rooms.Where(IsOccupied).Concat(rooms.Where(room => !IsOccupied(room)))),
+                "Occupied rooms precede every fallback room while preserving randomized order without duplicates");
+        }
+        check(SunstoneEventPolicy.RockDefaultCountMin == 8 && SunstoneEventPolicy.RockDefaultCountMax == 16 &&
+            SunstoneEventPolicy.RockMaximumActive == 60, "Rock count and capacity defaults doubled");
+        check(SunstoneEventPolicy.MigrateRockDefaults(14, 4, 8, 30) == (8, 16, 60), "Previous default profile migrates once");
+        check(SunstoneEventPolicy.MigrateRockDefaults(14, 8, 16, 60) == (8, 16, 60), "Fresh defaults are not doubled again");
+        check(SunstoneEventPolicy.MigrateRockDefaults(15, 4, 8, 30) == (4, 8, 30), "Explicit values selected after migration remain unchanged");
+        check(SunstoneEventPolicy.MigrateRockDefaults(14, 5, 12, 20) == (5, 12, 20), "Custom count and safety cap preserved");
+        check(SunstoneEventPolicy.MigrateRockDefaults(14, 4, 8, 20) == (8, 16, 20), "Custom cap remains even when counts migrate");
+        for (int active = 0; active <= 65; active++)
+        {
+            check(SunstoneEventPolicy.WaveCapacity(1, 60, active, SunstoneEventPolicy.RockMaximumActive) == (active < 60 ? 1 : 0),
+                "Rock capacity check uses the new limit without overflow");
+            check(SunstoneEventPolicy.WaveCapacity(1, 60, active) == (active < 30 ? 1 : 0),
+                "Other Sunstone events retain their old hard cap");
+        }
         for (int interval = 1; interval <= 300; interval++)
         for (int showers = 1; showers <= 3; showers++)
         for (int gap = 2; gap <= 4; gap++)
@@ -82,6 +110,12 @@ internal static class RockfallChecks
             "Rock launch is an existing vanilla RPC with the expected payload");
         check(launch.Body.Instructions.Any(instruction => instruction.Operand is MethodReference call && call.Name == "MasterOnlyRPC"),
             "Rock launch remains host-authorized");
+        check(launch.Body.Instructions.Any(instruction => instruction.Operand is MethodReference call &&
+            call.DeclaringType.Name == "Sound" && call.Name == "Play"), "Native launch RPC plays stock rock audio on every peer");
+        var rockUpdate = rock.Methods.Single(method => method.Name == "Update");
+        var rockUpdateCalls = rockUpdate.Body.Instructions.Select(instruction => instruction.Operand).OfType<MethodReference>().ToArray();
+        check(rockUpdateCalls.Any(call => call.Name == "LoopSoundLogic") && rockUpdateCalls.Any(call => call.Name == "SlideParticlesLogic"),
+            "Native rock update retains rolling audio and dust effects for vanilla peers");
         var spawn = mod.GetTypes().Single(type => type.Name == "SunstoneEventAdapter").Methods.Single(method => method.Name == "TrySpawnRock");
         var calls = spawn.Body.Instructions.Select(instruction => instruction.Operand).OfType<MethodReference>().ToArray();
         check(calls.Any(call => call.DeclaringType.FullName == "Photon.Pun.PhotonNetwork" && call.Name == "Instantiate") &&

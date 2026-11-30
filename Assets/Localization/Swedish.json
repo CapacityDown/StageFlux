@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Byter position mellan två lämpliga levande spelare.",
   "Shares part of one player's damage with other living players.": "Delar en del av en spelares skada med andra levande spelare.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Skapar tillfälliga kristallmoln som laddar batteriföremål som förs in i dem.",
-  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "Varje våg släpper 1–3 skurar av stenar i ett slumpmässigt valt rum på alla kartor. Osäkra platser hoppas över.",
+  "Drops repeated rock showers into one room, prioritizing rooms with living players. Uses standard rock effects and sounds.": "Släpper upprepade skurar av stenar i ett rum och prioriterar rum med levande spelare. Använder spelets vanliga steneffekter och ljud.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Skapar slumpmässiga lila kristallutbrott som kort roterar valda mål i närheten.",
   "Requires an available enemy on the stage.": "Kräver en tillgänglig fiende på banan.",
   "Could not save. Retry or cancel.": "Kunde inte spara. Försök igen eller avbryt."

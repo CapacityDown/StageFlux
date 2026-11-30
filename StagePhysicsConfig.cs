@@ -10,7 +10,7 @@ namespace REPOJP.StagePhysicsEvents;
 
 internal sealed partial class StagePhysicsConfig
 {
-    private const int CurrentConfigRevision = 14;
+    private const int CurrentConfigRevision = 15;
     private const int DefaultMinimumPlayerDistance = 3;
     private const int DefaultEventChancePercent = 6;
     private static readonly PropertyInfo? OrphanedEntriesProperty = typeof(ConfigFile).GetProperty(
@@ -585,6 +585,12 @@ internal sealed partial class StagePhysicsConfig
         config.Remove(new ConfigDefinition("UI", "ScalePercent"));
         BindExtendedEvents(config);
         BindSunstoneEvents(config);
+        var rockfallSettings = SunstoneSettings[StageEffect.Rockfall];
+        var rockfallDefaults = SunstoneEventPolicy.MigrateRockDefaults(configRevision,
+            rockfallSettings.CountMin.Value, rockfallSettings.CountMax.Value, rockfallSettings.MaximumActive.Value);
+        rockfallSettings.CountMin.Value = rockfallDefaults.Minimum;
+        rockfallSettings.CountMax.Value = rockfallDefaults.Maximum;
+        rockfallSettings.MaximumActive.Value = rockfallDefaults.Active;
         config.SaveOnConfigSet = saveOnConfigSet;
         config.Save();
 

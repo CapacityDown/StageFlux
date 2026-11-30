@@ -42,12 +42,13 @@ internal sealed partial class StagePhysicsConfig
             chance.SettingChanged += ProbabilitySettingChanged;
             SunstoneSettings.Add(effect, new SunstoneEventSettings
             {
-                CountMin = BindInt(config, section, "SpawnCountMin", effect == StageEffect.Rockfall ? 4 : 1, 1, 30,
+                CountMin = BindInt(config, section, "SpawnCountMin", effect == StageEffect.Rockfall ? SunstoneEventPolicy.RockDefaultCountMin : 1, 1, 30,
                     effect == StageEffect.Rockfall ? "Minimum rocks per shower. Each wave selects one room and repeats 1-3 showers." : "Minimum number created per wave."),
-                CountMax = BindInt(config, section, "SpawnCountMax", effect == StageEffect.Rockfall ? 8 : 3, 1, 30,
+                CountMax = BindInt(config, section, "SpawnCountMax", effect == StageEffect.Rockfall ? SunstoneEventPolicy.RockDefaultCountMax : 3, 1, 30,
                     effect == StageEffect.Rockfall ? "Maximum rocks per shower. Each wave selects one room and repeats 1-3 showers." : "Maximum number created per wave."),
                 Interval = BindInt(config, section, "SpawnIntervalSeconds", 10, 1, 300, "Seconds between waves while the event is active."),
-                MaximumActive = BindInt(config, section, "MaximumActiveInstances", effect == StageEffect.Rockfall ? 30 : 10, 1, 30, "Maximum number of event sources alive or awaiting creation."),
+                MaximumActive = BindInt(config, section, "MaximumActiveInstances", effect == StageEffect.Rockfall ? SunstoneEventPolicy.RockMaximumActive : 10,
+                    1, effect == StageEffect.Rockfall ? SunstoneEventPolicy.RockMaximumActive : 30, "Maximum number of event sources alive or awaiting creation."),
                 MinimumDistance = BindInt(config, section, "MinimumPlayerDistance", DefaultMinimumPlayerDistance, 0, 100, "Minimum spawn distance from living players. Unsafe points are skipped.")
             });
         }

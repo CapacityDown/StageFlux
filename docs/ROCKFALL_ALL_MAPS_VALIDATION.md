@@ -115,3 +115,50 @@ Live acceptance remains: count/cadence in a single room, subsequent room redraw,
 low-ceiling/outdoor volumes, safety distance, stop during a shower, active-cap
 saturation, and vanilla-client observation. Native defaults are code-level
 baselines; this does not claim identical map-specific prefab overrides.
+
+## Build-253: occupied-room priority, doubled quantity, shared presentation only
+
+- Each cycle still shuffles distinct eligible rooms once. A stable partition
+  now puts rooms containing living, non-decoy, non-carrier players first.
+  Current room-volume overlaps take precedence over the periodic native room
+  list; the latter is only a fallback when a current eligible room cannot be
+  located. Room tracking is read-only. Failed placement can fall back to another
+  occupied room, then to the randomized empty-room group. After the first rock,
+  the sequence remains locked to the selected room.
+- Default rocks per shower are now 8-16, with 1-3 showers: requested total 8-48.
+  Rockfall's active default and allowable maximum both increase from 30 to 60.
+  Other Sunstone events retain their maximum 30. Per-rock capacity, distance,
+  room containment, deadline and generation checks remain in place.
+- Config revision 15 migrates exactly the previous 4/8 count pair to 8/16 and
+  active value 30 to 60. Different custom values are preserved. Fresh defaults
+  are not doubled again, and explicit values after revision 15 remain unchanged.
+  The hidden revision is not a visible REPOConfig setting. No profile files were
+  edited manually; migration runs through the normal configuration load.
+- The native `RockSlide` warning calls `triggerSound.Play`, distance camera shake
+  and impact shake, then starts native rock spawning on the host. The installed
+  Resources catalog has the global Rock Slide Rock, but no independently loadable
+  Rock Slide Hazard resource. The hazard is contained within map/module content.
+  No safe common vanilla RPC was identified for replaying that exact warning
+  on arbitrary maps without introducing unrelated scene content or client code.
+- The user explicitly chose presentation supported in common for all players.
+  Therefore no host-only/modded-client warning path, new client RPC, dummy module,
+  natural-rockslide trigger, pre-fall warning sound or camera shake was added.
+  Standard rock instantiation and LaunchRPC remain: native launch audio plays
+  on every peer; the native update continues rolling audio and dust particles.
+  Native impact and break behavior are not replaced. This is preservation and
+  verification of the shared native presentation, not a claim of newly added
+  pre-fall effects.
+- Release: 0 warnings, 0 errors. Offline regression: 24,211 checks, including
+  occupied-first ordering combinations, migration idempotence/custom values,
+  separate rock/other-event capacity limits and native sound/particle call paths.
+  Native scroll harness: 269 checks. All 21 catalogs and bundled glyph checks pass.
+- Build DLL SHA-256:
+  `B4D06176EF498E55DDB8EE063687834D4EDF4B5C53066F4B2266FE64FAC59CC6`.
+- Package and SF_TEST were updated with the game stopped. Build/package/deploy
+  hashes match; replaced files were backed up, and all three configuration
+  files were unchanged during deployment. Revision-15 migration is deferred
+  to the next normal game/plugin startup.
+
+Live acceptance remains: player room changes, multiple occupied rooms, no safe
+occupied-room placement, death/spectator exclusion, 60-rock cap, configuration
+migration after restart, and vanilla-client particle/audio observation.

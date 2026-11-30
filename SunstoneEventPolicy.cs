@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace REPOJP.StagePhysicsEvents;
 
@@ -13,6 +14,29 @@ internal static class SunstoneEventPolicy
     internal const int RockShowersMin = 1;
     internal const int RockShowersMax = 3;
     internal const float RockShowerDuration = 3f;
+    internal const int RockDefaultCountMin = 8;
+    internal const int RockDefaultCountMax = 16;
+    internal const int RockMaximumActive = 60;
+
+    internal static List<T> OccupiedFirst<T>(List<T> randomizedRooms, Predicate<T> occupied)
+    {
+        List<T> first = new(), remaining = new();
+        foreach (T room in randomizedRooms)
+            (occupied(room) ? first : remaining).Add(room);
+        first.AddRange(remaining);
+        return first;
+    }
+
+    internal static (int Minimum, int Maximum, int Active) MigrateRockDefaults(int revision, int minimum, int maximum, int active)
+    {
+        if (revision < 15)
+        {
+            if (minimum == 4 && maximum == 8)
+            { minimum = RockDefaultCountMin; maximum = RockDefaultCountMax; }
+            if (active == 30) active = RockMaximumActive;
+        }
+        return (minimum, maximum, active);
+    }
 
     internal static float RockSequenceScale(int showers, float firstGap, float secondGap, float interval)
     {
@@ -35,8 +59,8 @@ internal static class SunstoneEventPolicy
         return true;
     }
 
-    internal static int WaveCapacity(int requested, int maximum, int active) =>
-        Math.Min(Math.Clamp(requested, 0, 30), Math.Max(0, Math.Clamp(maximum, 1, 30) - Math.Max(0, active)));
+    internal static int WaveCapacity(int requested, int maximum, int active, int limit = 30) =>
+        Math.Min(Math.Clamp(requested, 0, limit), Math.Max(0, Math.Clamp(maximum, 1, limit) - Math.Max(0, active)));
 
     internal static float RollPayloadDuration(float requested, float remaining, bool player)
     {
