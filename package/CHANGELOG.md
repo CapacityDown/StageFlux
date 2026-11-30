@@ -1,5 +1,5 @@
 ## v5.0.0
-- Updated for R.E.P.O. v0.5.2.
+- Updated for R.E.P.O. v0.5.4.
 - Updated the menu and configuration dependencies.
 - Fixed Door Chaos failing to close doors.
 - Added a Roles-style Events menu with event descriptions, host-controlled event toggles, and selection presets.
