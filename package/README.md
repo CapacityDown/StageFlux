@@ -81,7 +81,7 @@ All 49 events are listed below with their risk, default state, default chance, a
 | Player Swap | Medium | On | 6% | Exchanges two eligible living players' positions. |
 | Shared Pain | High | On | 6% | Shares part of one player's damage with other living players. |
 | Recharge Cloud | Low | On | 6% | Creates temporary crystal clouds that recharge nearby battery-powered items. |
-| Rockfall | High | On | 6% | Drops waves of dangerous rocks from clear overhead positions on any map. |
+| Rockfall | High | On | 6% | Repeatedly showers one randomly chosen room with dangerous rocks on any map. |
 | Arcane Burst | High | On | 6% | Creates purple crystal bursts that briefly roll nearby selected targets. |
 
 ### Gameplay warnings
@@ -487,7 +487,7 @@ Creates usable standard health packs and trackers/tools at random suitable stage
 
 Recharge Cloud places temporary charging crystals. Bring battery-powered items within about 3m to recharge them; more items share the available charge. Temporary crystals cannot be sold and disappear when their cloud or event ends. This event ignores `Targets`.
 
-Rockfall drops rocks from random overhead positions on any map; existing rockslide locations are not required. It checks floor space, ceilings, obstacles, and the configured player distance before spawning. Crowded or low-ceiling locations are skipped, so a wave may create fewer rocks. The spawn-distance setting does not stop rocks from moving toward players afterwards. Only rocks created by this event are removed when it ends; natural rockslides are unchanged.
+Rockfall selects one random room every 10 seconds by default and concentrates 1–3 showers there. Each shower contains 4–8 rocks by default, for 4–24 rocks per room visit before space and active-limit checks. The room is selected again for the next wave and may be selected more than once. It works on any map without existing rockslide locations. Truck, start and extraction rooms are excluded. Rocks fall over several seconds; shorter custom intervals compress the showers to finish before the next wave. Floor space, ceilings, obstacles and the configured player distance are checked, so cramped rooms may receive fewer rocks. Rocks can move toward players after spawning. Only event-created rocks are removed when the event ends; natural rockslides are unchanged.
 
 Arcane Burst creates purple crystal bursts at random locations. Selected targets within about 3m briefly receive Roll. It respects `Targets`, excludes temporary objects created by supported mods, and does not refresh a target while its previous burst effect is still active. Burst effects normally last 5–15 seconds, limited by the remaining event time.
 
@@ -495,8 +495,8 @@ Arcane Burst creates purple crystal bursts at random locations. Selected targets
 |---|---:|---|---|
 | `Enabled` | `true` | `true`, `false` | Includes each event in independent rolls when available. |
 | `ChancePercent` | `6` | `0`–`100` | Independent chance for each event. |
-| `SpawnCountMin` / `SpawnCountMax` | `1` / `3`; Rockfall: `4` / `8` | `1`–`30` | Number created per wave; reversed limits are sorted. |
-| `SpawnIntervalSeconds` | `10` | `1`–`300` | Seconds between waves. |
+| `SpawnCountMin` / `SpawnCountMax` | `1` / `3`; Rockfall: `4` / `8` | `1`–`30` | Number created per wave; for Rockfall, rocks per shower, repeated 1–3 times in the selected room. Reversed limits are sorted. |
+| `SpawnIntervalSeconds` | `10` | `1`–`300` | Seconds between waves; Rockfall selects one room for each wave. |
 | `MaximumActiveInstances` | `10`; Rockfall: `30` | `1`–`30` | Limits simultaneous event sources. |
 | `MinimumPlayerDistance` | `3` | `0`–`100` | Minimum spawn distance in meters. Unsafe points are skipped. |
 | Recharge Cloud: `CloudDurationSeconds` | `10` | `1`–`300` | Cloud lifetime, limited by remaining event time. |
@@ -659,7 +659,7 @@ Stage Fluxは、R.E.P.O.のステージに49種類のランダムイベントを
 | Player Swap | 中 | 有効 | 6% | 条件を満たす生存プレイヤー2人の位置が入れ替わります。 |
 | Shared Pain | 高 | 有効 | 6% | 1人が受けたダメージの一部を、ほかの生存プレイヤーも受けます。 |
 | Recharge Cloud | 低 | 有効 | 6% | 近くの電池式アイテムを充電する、一時的なクリスタルの雲を発生させます。 |
-| Rockfall | 高 | 有効 | 6% | 全マップの上方に空間がある地点から、危険な岩を繰り返し落とします。 |
+| Rockfall | 高 | 有効 | 6% | 全マップでランダムに選んだ1部屋へ、危険な岩を連続で降らせます。 |
 | Arcane Burst | 高 | 有効 | 6% | 紫水晶の魔法を噴出させ、近くの対象に短時間Rollを付与します。 |
 
 ### ゲームプレイ上の注意
@@ -1065,7 +1065,7 @@ Heavy Cargoは貴重品、Cosmetic Boxes、アイテム、武器の`Targets`設�
 
 Recharge Cloudは一時的な充電クリスタルを配置します。電池を使うアイテムを約3m以内へ運ぶと充電でき、複数のアイテムがある場合は充電量を分け合います。充電クリスタルは売却できず、雲の寿命またはイベント終了時に消えます。`Targets`を無視します。
 
-Rockfallは全マップのランダムな地点の上方から岩を落とします。既存の落石地点は不要です。床や天井、障害物、設定したプレイヤーとの距離を確認し、物が多い場所や天井が低い場所は避けるため、実際の発生数が少なくなる場合があります。発生距離を離しても、その後の岩の接近を防ぐものではありません。終了時に消すのは、このイベントが生成した岩だけです。自然発生の落石には影響しません。
+Rockfallはデフォルトで10秒ごとにランダムな1部屋を選び、その部屋へ1～3回連続で落石を発生させます。1回の落石はデフォルト4～8個で、空間や同時存在数の制限がなければ1部屋あたり合計4～24個です。次の周期で部屋を選び直し、同じ部屋が続けて選ばれる場合もあります。全マップで利用でき、既存の落石地点は不要です。トラック・開始部屋・納品部屋は除外します。岩は数秒かけて降り、発生間隔を短く設定した場合は次の周期までに収まるよう降る時間を短縮します。床や天井、障害物、プレイヤーとの距離を確認するため、狭い部屋では発生数が少なくなる場合があります。発生後に岩がプレイヤーへ近づくことはあります。終了時に消すのは、このイベントが生成した岩だけです。自然発生の落石には影響しません。
 
 Arcane Burstはランダム地点で紫水晶の魔法を噴出させ、約3m以内の対象に短時間Rollを付与します。`Targets`に従い、対応MODの内部オブジェクトを除外します。前回の魔法が継続中の対象へ重ねがけは行いません。効果は通常5～15秒ですが、イベントの残り時間を超えないよう短縮します。
 
@@ -1073,8 +1073,8 @@ Arcane Burstはランダム地点で紫水晶の魔法を噴出させ、約3m以
 |---|---:|---|---|
 | `Enabled` | `true` | `true`, `false` | 利用可能なステージで、各イベントを抽選に含めます。 |
 | `ChancePercent` | `6` | `0`～`100` | 各イベントの独立発生確率です。 |
-| `SpawnCountMin` / `SpawnCountMax` | `1` / `3`、Rockfallは`4` / `8` | `1`～`30` | 1回で発生させる数です。逆転時は小さい順に扱います。 |
-| `SpawnIntervalSeconds` | `10` | `1`～`300` | 繰り返し発生する間隔の秒数です。 |
+| `SpawnCountMin` / `SpawnCountMax` | `1` / `3`、Rockfallは`4` / `8` | `1`～`30` | 1回で発生させる数です。Rockfallは1回の落石の個数で、選んだ部屋へ1～3回連続で降らせます。逆転時は小さい順に扱います。 |
+| `SpawnIntervalSeconds` | `10` | `1`～`300` | 繰り返し発生する間隔です。Rockfallはこの周期で対象の1部屋を選び直します。 |
 | `MaximumActiveInstances` | `10`、Rockfallは`30` | `1`～`30` | 同時に存在する発生源の上限です。 |
 | `MinimumPlayerDistance` | `3` | `0`～`100` | プレイヤーから発生地点までの最短距離です。安全な地点がない場合は生成を見送ります。 |
 | Recharge Cloud: `CloudDurationSeconds` | `10` | `1`～`300` | 充電雲の継続秒数です。イベントの残り時間を上限とします。 |

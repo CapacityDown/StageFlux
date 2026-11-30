@@ -30,6 +30,7 @@ internal static class RockfallChecks
         string resolver = File.ReadAllText(Path.Combine(root, "VanillaSpawnEffectResolver.cs"));
         string placement = File.ReadAllText(Path.Combine(root, "RockfallPlacement.cs"));
         string menu = File.ReadAllText(Path.Combine(root, "EventMenuState.cs"));
+        string roomSource = File.ReadAllText(Path.Combine(root, "RockfallRoom.cs"));
         check(!menu.Contains("Requires rockslide terrain."), "Current guide no longer reports the removed map restriction");
         check(!source.Contains("RockslideSources") && !source.Contains("RockSlideRPC") && !source.Contains("FindObjectsByType<RockSlide>"),
             "No scene-owned rockslide or map restriction remains");
@@ -42,11 +43,35 @@ internal static class RockfallChecks
             placement.Contains("Physics.CheckSphere(start") && placement.Contains("Physics.CheckSphere(position"), "Solid-volume sweep and overlap checks protect floor, wall and ceiling clearance");
         check(placement.Contains("sharedMesh.bounds") && placement.Contains("worldToLocalMatrix") && !placement.Contains("collider.bounds"),
             "Prefab geometry does not rely on empty runtime collider bounds");
-        check(source.Contains("attempt < 12") && source.Contains("SunstoneEventPolicy.WaveCapacity") &&
+        check(source.Contains("attempt < 16") && source.Contains("SunstoneEventPolicy.WaveCapacity") &&
             source.Contains("count && Valid(generation)") && source.Contains("used.Add((position, radius))"),
             "Bounded attempts, event cancellation, occupancy and configured counts retained");
         check(source.Contains("if (source.Effect != StageEffect.Rockfall)"), "Rocks retain native physical interaction");
         check(source.Contains("Rockfall wave created") && source.Contains("no clear overhead position"), "Placement failures are diagnosable without repeated warnings");
+        check(roomSource.Contains("Dictionary<RoomVolume, RockfallRoom>") && roomSource.Contains("List<RockfallRoom> result = new(rooms.Values)") &&
+            roomSource.Contains("Random.Range(0, index + 1)"), "Rooms are randomized without weighting by their point count");
+        check(roomSource.Contains("RandomStagePointSelector.IsAllowed") && roomSource.Contains("point.Room.Module.StartRoom") &&
+            roomSource.Contains("room.Truck || room.Extraction"), "Truck, extraction and start rooms remain excluded");
+        check(roomSource.Contains("NavMesh.Raycast(seed.position") && roomSource.Contains("Contains(floor +") &&
+            source.Contains("!room.Contains(position)"), "Floor and overhead spawn remain in the selected room without crossing a navmesh wall");
+        check(source.Contains("selected = candidate; created++; break;") && source.Contains("TrySpawnRock(prefab, radius, selected, used"),
+            "Successful first rock locks every later shower to one room");
+        check(source.Contains("while (Valid(generation) && Time.time < due)") && source.Contains("Time.time >= deadline") &&
+            source.Contains("capacitySkipped++") && source.Contains("source.Effect == StageEffect.Rockfall && source.Object != null"),
+            "Room sequence checks cancellation, interval deadline and active limit per rock");
+        check(placement.Contains("while (!room.Contains(position))") && placement.Contains("height -= 0.25f"),
+            "Outdoor spawns lower to the selected room volume without bypassing clearance");
+        check(SunstoneEventPolicy.RockShowersMin == 1 && SunstoneEventPolicy.RockShowersMax == 3 &&
+            SunstoneEventPolicy.RockShowerDuration == 3f, "Native shower count and fall duration retained");
+        for (int interval = 1; interval <= 300; interval++)
+        for (int showers = 1; showers <= 3; showers++)
+        for (int gap = 2; gap <= 4; gap++)
+        {
+            float scale = SunstoneEventPolicy.RockSequenceScale(showers, gap, gap, interval);
+            float span = 3f + (showers - 1) * gap;
+            check(scale > 0f && scale <= 1f && span * scale <= interval - 0.099f,
+                "Every native-sized sequence fits before the next configurable room interval");
+        }
 
         using var game = ModuleDefinition.ReadModule(gamePath);
         using var mod = ModuleDefinition.ReadModule(Path.Combine(root, "bin/Release/netstandard2.1/StagePhysicsEvents.dll"));

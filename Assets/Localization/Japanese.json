@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "対象となる生存プレイヤー2人の位置を交換します。",
   "Shares part of one player's damage with other living players.": "1人が受けたダメージの一部を、ほかの生存プレイヤーにも与えます。",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "周囲のバッテリー式アイテムを充電する一時的なクリスタル雲を作ります。アイテムを雲の中へ運ぶと充電できます。",
-  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "全マップの上方に空間がある地点から、危険な岩を繰り返し落とします。物が多い場所や天井が低い場所は避けます。",
+  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "全マップで、毎回ランダムに選んだ1部屋へ1～3回連続で岩を降らせます。安全に配置できない地点は避けます。",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "ランダムな場所で紫のクリスタルを炸裂させ、近くの対象を短時間回転させます。",
   "Requires an available enemy on the stage.": "ステージ上に利用可能な敵が必要です。",
   "Could not save. Retry or cancel.": "保存できませんでした。再試行するかキャンセルしてください。"

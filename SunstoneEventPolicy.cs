@@ -8,6 +8,18 @@ internal static class SunstoneEventPolicy
     internal const float RockSpawnMargin = 0.15f;
     internal const float RockMaximumHeight = 6f;
     internal const float RockMinimumFall = 0.5f;
+    // Native RockSlide defaults: 1-3 showers, each 4-8 rocks over 3 seconds,
+    // with 2-4 seconds between shower starts. Count settings override rocks per shower.
+    internal const int RockShowersMin = 1;
+    internal const int RockShowersMax = 3;
+    internal const float RockShowerDuration = 3f;
+
+    internal static float RockSequenceScale(int showers, float firstGap, float secondGap, float interval)
+    {
+        float duration = RockShowerDuration + (showers >= 2 ? firstGap : 0f) + (showers >= 3 ? secondGap : 0f);
+        // Finish this room before the next interval; short custom intervals compress timing only.
+        return Math.Min(1f, Math.Max(0.1f, interval - 0.1f) / duration);
+    }
 
     // availableRise is a sphere sweep from the first non-overlapping position
     // above the floor, not a ceiling ray that ignores the rock's actual size.

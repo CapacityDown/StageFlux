@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "交換兩名符合條件的存活玩家的位置。",
   "Shares part of one player's damage with other living players.": "讓其他存活玩家分擔某名玩家受到的部分傷害。",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "生成臨時水晶雲，為附近的電池物品充電。將物品帶入雲中即可充電。",
-  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "在任意地圖上，從上方空曠處反覆落下危險岩石。會跳過擁擠或天花板過低的地點。",
+  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "每輪在任何地圖中隨機選擇一個房間，連續降下1至3陣落石。略過不安全的位置。",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "在隨機位置產生紫色水晶爆發，使附近選定目標短暫翻滾。",
   "Requires an available enemy on the stage.": "需要關卡中有可用敵人。",
   "Could not save. Retry or cancel.": "無法儲存。請重試或取消。"

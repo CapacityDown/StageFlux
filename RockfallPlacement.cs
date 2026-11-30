@@ -36,7 +36,7 @@ internal static class RockfallPlacement
         return radius > 0f && !float.IsNaN(radius) && !float.IsInfinity(radius);
     }
 
-    internal static bool TryGetPosition(Vector3 floor, float radius,
+    internal static bool TryGetPosition(Vector3 floor, float radius, RockfallRoom room,
         List<(Vector3 Position, float Radius)> used, out Vector3 position)
     {
         position = default;
@@ -51,6 +51,14 @@ internal static class RockfallPlacement
             ? ceiling.distance - SunstoneEventPolicy.RockSpawnMargin : maximumRise;
         if (!SunstoneEventPolicy.TryRockSpawnHeight(radius, availableRise, out float height)) return false;
         position = floor + Vector3.up * height;
+        // Outdoor room volumes can end below the 6 m height cap even without a
+        // physical ceiling. Lower the spawn within this room, never switch rooms.
+        while (!room.Contains(position))
+        {
+            height -= 0.25f;
+            if (height < baseHeight + SunstoneEventPolicy.RockMinimumFall) return false;
+            position = floor + Vector3.up * height;
+        }
         foreach (var previous in used)
             if (Vector3.Distance(position, previous.Position) < radius + previous.Radius + SunstoneEventPolicy.RockSpawnMargin)
                 return false;

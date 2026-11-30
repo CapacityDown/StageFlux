@@ -226,7 +226,7 @@ internal sealed class RandomStagePointSelector
         return false;
     }
 
-    private static bool IsAllowed(
+    internal static bool IsAllowed(
         LevelPoint? point,
         float minimumPlayerDistance,
         HashSet<int> excludedPointIds,

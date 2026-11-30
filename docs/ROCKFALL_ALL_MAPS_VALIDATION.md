@@ -2,6 +2,9 @@
 
 Date: 2026-12-01. Stage Flux 5.0.0, build-251. Installed game: R.E.P.O. 0.5.4.
 
+The build-251 record below describes the initial all-map implementation. The
+build-252 follow-up at the end supersedes its stage-wide distribution and retry count.
+
 ## Rockfall
 
 - Availability now resolves the global native resource
@@ -70,3 +73,45 @@ Actual Roll application and vanilla-participant visuals require live testing.
 Live acceptance still needed: Rockfall in a non-desert indoor map, low ceilings,
 open terrain, natural rockslide maps, event stop/scene change, and a vanilla guest.
 Offline checks do not establish live success on every map or third-party map.
+
+## Build-252: one room per interval
+
+The subsequent user log showed successful creation of 6/6, 7/7, 7/7, 8/8 and
+7/7 rocks: the reported scarcity was not a failed-placement count in that run.
+The user requested one random room every 10 seconds, with a native-sized sequence.
+
+- The inspected native `RockSlide` defaults are 4-8 rocks per shower, 1-3 showers
+  per sequence, 3 seconds per shower, and 2-4 seconds between shower starts.
+  Stage Flux now uses those count/cadence baselines. Existing count settings
+  control rocks per shower; existing interval settings retain default 10 seconds.
+- Distinct eligible `RoomVolume` instances are shuffled once per sequence.
+  LevelPoint density does not weight the initial room order. Rooms without a
+  valid first spawn can be skipped before choosing a room. The first successful
+  spawn locks every remaining shower to that room. No fallback spills into other rooms.
+- Floor positions are sampled around that room's LevelPoints, with NavMesh path
+  and native RoomVolume overlap checks. Both floor and spawn are checked inside
+  the chosen room; truck, start and extraction areas remain excluded.
+- Outdoor room volumes can be lower than the 6 m spawn cap. A free overhead
+  position is lowered in 0.25 m increments until its center is inside the chosen
+  room, retaining minimum fall distance, swept-volume and final overlap checks.
+- There are 16 bounded position attempts per rock. Failed room searches and
+  every successful spawn yield a frame. Timing is compressed when needed to
+  finish before the next configured interval. No overdue sequence survives the
+  interval deadline or event-generation cancellation.
+- Active capacity is checked before each rock, not only at the start of the
+  sequence. Existing maximum 30 remains. Space and capacity can reduce the total.
+  Position reservations reset per shower, while live geometry is always rechecked.
+- Diagnostic wave logs include requested/created rocks, shower count, selected
+  room ID and active-cap skips. No UI, RPC or optional-MOD changes were added.
+- Release: 0 warnings, 0 errors. Offline regression: 22,018 checks passed;
+  native scroll harness: 269 passed; 21-language catalog/font checks passed.
+- Build DLL SHA-256:
+  `8A8B7E63F37EC1C420EC6456BDB35ECC2BEACFBE579A8DFA75B0ED14AFA2248F`.
+- Package and SF_TEST deployment were updated after confirming the game was
+  stopped. Build/package/deployed DLL hashes match. Replaced files were backed
+  up locally; all three profile configuration files retained their hashes.
+
+Live acceptance remains: count/cadence in a single room, subsequent room redraw,
+low-ceiling/outdoor volumes, safety distance, stop during a shower, active-cap
+saturation, and vanilla-client observation. Native defaults are code-level
+baselines; this does not claim identical map-specific prefab overrides.

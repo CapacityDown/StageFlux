@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "สลับตำแหน่งผู้เล่นที่ยังมีชีวิตและเข้าเงื่อนไขสองคน",
   "Shares part of one player's damage with other living players.": "แบ่งความเสียหายส่วนหนึ่งของผู้เล่นคนหนึ่งไปยังผู้เล่นที่ยังมีชีวิตคนอื่น",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "สร้างเมฆคริสตัลชั่วคราวที่ชาร์จไอเท็มแบตเตอรี่ นำไอเท็มเข้าไปในเมฆเพื่อชาร์จ",
-  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "ปล่อยหินอันตรายเป็นระลอกจากพื้นที่ว่างด้านบนในทุกแผนที่ โดยข้ามจุดที่มีสิ่งกีดขวางหรือเพดานต่ำ",
+  "Drops 1-3 showers of rocks into one randomly chosen room per wave, on any map. Unsafe positions are skipped.": "แต่ละระลอกจะสุ่มห้องหนึ่งห้องในทุกแผนที่ แล้วปล่อยหินตกลงมา 1–3 ชุด โดยข้ามตำแหน่งที่ไม่ปลอดภัย",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "สร้างการระเบิดคริสตัลสีม่วงตามตำแหน่งสุ่ม ทำให้เป้าหมายใกล้เคียงที่เลือกหมุนชั่วครู่",
   "Requires an available enemy on the stage.": "ต้องมีศัตรูที่พร้อมใช้งานในด่าน",
   "Could not save. Retry or cancel.": "บันทึกไม่ได้ ลองใหม่หรือยกเลิก"

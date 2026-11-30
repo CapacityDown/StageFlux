@@ -114,55 +114,92 @@ internal sealed class SunstoneEventAdapter
             if (!Valid(generation)) yield break;
             SunstoneEventSettings settings = _config.SunstoneSettings[effect];
             _sources.RemoveAll(source => source.Object == null);
+            if (effect == StageEffect.Rockfall)
+            {
+                yield return RockfallWave(generation, settings);
+                yield break;
+            }
             int requested = UnityEngine.Random.Range(Mathf.Min(settings.CountMin.Value, settings.CountMax.Value),
                 Mathf.Max(settings.CountMin.Value, settings.CountMax.Value) + 1);
             int count = SunstoneEventPolicy.WaveCapacity(requested, settings.MaximumActive.Value,
                 _sources.FindAll(source => source.Effect == effect).Count);
             HashSet<int> used = new();
-            ResolvedSpawnPrefab rockPrefab = default;
-            float rockRadius = 0f;
-            if (effect == StageEffect.Rockfall)
-            {
-                if (count <= 0 || !_resolver.TryResolve(effect, out rockPrefab) ||
-                    !RockfallPlacement.TryGetRadius(rockPrefab.Prefab, out rockRadius)) yield break;
-            }
-            List<(Vector3 Position, float Radius)> rockPositions = new();
-            int rocksCreated = 0;
             for (int index = 0; index < count && Valid(generation); index++)
             {
-                if (effect == StageEffect.Rockfall)
+                if (!_points.TryGetNavigablePosition(settings.MinimumDistance.Value, used, out Vector3 point, out Quaternion rotation) ||
+                    !FarEnough(point, settings.MinimumDistance.Value)) continue;
+                GameObject? source = TrySpawnCrystal(effect, point + Vector3.up * 0.1f, rotation);
+                if (source != null)
                 {
-                    if (TrySpawnRock(rockPrefab, rockRadius, used, rockPositions, settings.MinimumDistance.Value))
-                        rocksCreated++;
-                }
-                else
-                {
-                    if (!_points.TryGetNavigablePosition(settings.MinimumDistance.Value, used, out Vector3 point, out Quaternion rotation) ||
-                        !FarEnough(point, settings.MinimumDistance.Value)) continue;
-                    GameObject? source = TrySpawnCrystal(effect, point + Vector3.up * 0.1f, rotation);
-                    if (source != null)
+                    // Reliable server ordering: instantiate, initialization, effect, cleanup.
+                    yield return new WaitForSeconds(0.3f);
+                    if (!Valid(generation) || source == null) yield break;
+                    try
                     {
-                        // Reliable server ordering: instantiate, initialization, effect, cleanup.
-                        yield return new WaitForSeconds(0.3f);
-                        if (!Valid(generation) || source == null) yield break;
-                        try
-                        {
-                            if (effect == StageEffect.RechargeCloud) ActivateCloud(source);
-                            else ActivateArcane(source);
-                        }
-                        catch (Exception error) { Warn(effect, error); DeferredObjectCleanupQueue.Enqueue(source); }
+                        if (effect == StageEffect.RechargeCloud) ActivateCloud(source);
+                        else ActivateArcane(source);
                     }
+                    catch (Exception error) { Warn(effect, error); DeferredObjectCleanupQueue.Enqueue(source); }
                 }
                 yield return new WaitForSeconds(0.1f);
             }
-            if (effect == StageEffect.Rockfall && Valid(generation))
-            {
-                StagePhysicsEventsPlugin.ModLogger.LogDebug($"Rockfall wave created {rocksCreated}/{count} rock(s).");
-                if (count > 0 && rocksCreated == 0 && _warned.Add(effect))
-                    StagePhysicsEventsPlugin.ModLogger.LogWarning("Rockfall wave skipped: no clear overhead position met the configured player distance.");
-            }
         }
         finally { if (generation == _generation) _pending.Remove(effect); }
+    }
+
+    private IEnumerator RockfallWave(int generation, SunstoneEventSettings settings)
+    {
+        if (!_resolver.TryResolve(StageEffect.Rockfall, out ResolvedSpawnPrefab prefab) ||
+            !RockfallPlacement.TryGetRadius(prefab.Prefab, out float radius)) yield break;
+        List<RockfallRoom> candidates;
+        try { candidates = RockfallRoom.Collect(); }
+        catch (Exception error) { Warn(StageEffect.Rockfall, error); yield break; }
+        RockfallRoom? selected = null;
+        int showers = UnityEngine.Random.Range(SunstoneEventPolicy.RockShowersMin, SunstoneEventPolicy.RockShowersMax + 1);
+        float firstGap = UnityEngine.Random.Range(2f, 4f), secondGap = UnityEngine.Random.Range(2f, 4f);
+        float scale = SunstoneEventPolicy.RockSequenceScale(showers, firstGap, secondGap, settings.Interval.Value);
+        float started = Time.time, deadline = started + settings.Interval.Value - 0.05f;
+        int totalRequested = 0, created = 0, capacitySkipped = 0;
+        List<(Vector3 Position, float Radius)> used = new();
+        for (int shower = 0; shower < showers && Valid(generation); shower++)
+        {
+            int count = UnityEngine.Random.Range(Mathf.Min(settings.CountMin.Value, settings.CountMax.Value),
+                Mathf.Max(settings.CountMin.Value, settings.CountMax.Value) + 1);
+            totalRequested += count;
+            float showerStart = started + (shower == 0 ? 0f : shower == 1 ? firstGap : firstGap + secondGap) * scale;
+            float step = SunstoneEventPolicy.RockShowerDuration * scale / count;
+            used.Clear(); // Like native showers, reuse cleared space in the next shower; live collisions are still checked.
+            for (int rock = 0; rock < count && Valid(generation); rock++)
+            {
+                float due = showerStart + rock * step;
+                while (Valid(generation) && Time.time < due) yield return null;
+                if (!Valid(generation) || Time.time >= deadline) yield break;
+                if (SunstoneEventPolicy.WaveCapacity(1, settings.MaximumActive.Value,
+                    _sources.FindAll(source => source.Effect == StageEffect.Rockfall && source.Object != null).Count) == 0)
+                { capacitySkipped++; continue; }
+                if (selected == null)
+                {
+                    // Try rooms in randomized order until one can receive the first rock.
+                    // Once chosen, no later rock in this sequence can spill into another room.
+                    foreach (RockfallRoom candidate in candidates)
+                    {
+                        if (!Valid(generation) || Time.time >= deadline) yield break;
+                        if (TrySpawnRock(prefab, radius, candidate, used, settings.MinimumDistance.Value))
+                        { selected = candidate; created++; break; }
+                        yield return null; // Spread unsuccessful geometry searches over frames.
+                    }
+                    if (selected == null) break;
+                }
+                else if (TrySpawnRock(prefab, radius, selected, used, settings.MinimumDistance.Value)) created++;
+                yield return null; // Never catch up several delayed spawns in one frame.
+            }
+            if (selected == null) break;
+        }
+        if (!Valid(generation)) yield break;
+        StagePhysicsEventsPlugin.ModLogger.LogDebug(
+            $"Rockfall wave created {created}/{totalRequested} rock(s) in one room; showers={showers}, room={selected?.Id ?? 0}, active-cap skips={capacitySkipped}.");
+        if (created == 0 && capacitySkipped == 0 && _warned.Add(StageEffect.Rockfall))
+            StagePhysicsEventsPlugin.ModLogger.LogWarning("Rockfall wave skipped: no clear overhead position in an eligible room met the configured player distance.");
     }
 
     private GameObject? TrySpawnCrystal(StageEffect effect, Vector3 position, Quaternion rotation)
@@ -299,7 +336,7 @@ internal sealed class SunstoneEventAdapter
         }
     }
 
-    private bool TrySpawnRock(ResolvedSpawnPrefab prefab, float baseRadius, HashSet<int> usedPoints,
+    private bool TrySpawnRock(ResolvedSpawnPrefab prefab, float baseRadius, RockfallRoom room,
         List<(Vector3 Position, float Radius)> used, float minimumDistance)
     {
         GameObject? rock = null;
@@ -311,13 +348,11 @@ internal sealed class SunstoneEventAdapter
             float radius = baseRadius * Mathf.Max(1f, size);
             Vector3 position = default;
             bool found = false;
-            for (int attempt = 0; attempt < 12; attempt++)
+            for (int attempt = 0; attempt < 16; attempt++)
             {
-                if (!_points.TryGetNavigablePosition(minimumDistance, usedPoints, out Vector3 floor, out _)) break;
-                // The general selector may relax distance on small maps. Rockfall
-                // never does: check the impact area and the actual spawn again.
-                if (!FarEnough(floor, minimumDistance) ||
-                    !RockfallPlacement.TryGetPosition(floor, radius, used, out position) ||
+                if (!room.TryGetFloor(out Vector3 floor) || !FarEnough(floor, minimumDistance) ||
+                    !RockfallPlacement.TryGetPosition(floor, radius, room, used, out position) ||
+                    !room.Contains(position) ||
                     !FarEnough(position, minimumDistance)) continue;
                 found = true;
                 break;
