@@ -30,9 +30,8 @@ internal sealed class SunstoneEventAdapter
         VanillaSpawnEffectResolver resolver, RandomStagePointSelector points)
     { _owner = owner; _config = config; _resolver = resolver; _points = points; }
 
-    internal bool EnsureAvailable(StageEffect effect) => effect == StageEffect.Rockfall
-        ? RockslideSources().Count > 0
-        : _resolver.TryResolve(effect, out ResolvedSpawnPrefab prefab) &&
+    internal bool EnsureAvailable(StageEffect effect) =>
+        _resolver.TryResolve(effect, out ResolvedSpawnPrefab prefab) &&
           (effect != StageEffect.ArcaneBurst ||
            prefab.Prefab.GetComponentInChildren<ValuableWizardCrystal>(true)?.affectPrefab?.IsValid() == true);
 
@@ -120,26 +119,21 @@ internal sealed class SunstoneEventAdapter
             int count = SunstoneEventPolicy.WaveCapacity(requested, settings.MaximumActive.Value,
                 _sources.FindAll(source => source.Effect == effect).Count);
             HashSet<int> used = new();
-            RockSlide? slide = null;
-            Vector3 aim = default;
+            ResolvedSpawnPrefab rockPrefab = default;
+            float rockRadius = 0f;
             if (effect == StageEffect.Rockfall)
             {
-                List<RockSlide> slides = RockslideSources();
-                if (slides.Count == 0 || count <= 0) yield break;
-                slide = slides[UnityEngine.Random.Range(0, slides.Count)];
-                if (!_points.TryGetNavigablePosition(0f, used, out aim, out _)) yield break;
-                // Others execute the standard warning only; its spawning branch is master-only.
-                if (SemiFunc.IsMultiplayer()) slide.GetComponent<PhotonView>().RPC("RockSlideRPC", RpcTarget.Others, aim);
-                slide.triggerSound.Play(slide.transform.position);
-                yield return new WaitForSeconds(1.5f);
+                if (count <= 0 || !_resolver.TryResolve(effect, out rockPrefab) ||
+                    !RockfallPlacement.TryGetRadius(rockPrefab.Prefab, out rockRadius)) yield break;
             }
-            List<Vector3> rockPositions = new();
+            List<(Vector3 Position, float Radius)> rockPositions = new();
+            int rocksCreated = 0;
             for (int index = 0; index < count && Valid(generation); index++)
             {
                 if (effect == StageEffect.Rockfall)
                 {
-                    if (slide == null) break;
-                    TrySpawnRock(slide, aim, rockPositions, settings.MinimumDistance.Value);
+                    if (TrySpawnRock(rockPrefab, rockRadius, used, rockPositions, settings.MinimumDistance.Value))
+                        rocksCreated++;
                 }
                 else
                 {
@@ -160,6 +154,12 @@ internal sealed class SunstoneEventAdapter
                     }
                 }
                 yield return new WaitForSeconds(0.1f);
+            }
+            if (effect == StageEffect.Rockfall && Valid(generation))
+            {
+                StagePhysicsEventsPlugin.ModLogger.LogDebug($"Rockfall wave created {rocksCreated}/{count} rock(s).");
+                if (count > 0 && rocksCreated == 0 && _warned.Add(effect))
+                    StagePhysicsEventsPlugin.ModLogger.LogWarning("Rockfall wave skipped: no clear overhead position met the configured player distance.");
             }
         }
         finally { if (generation == _generation) _pending.Remove(effect); }
@@ -299,42 +299,44 @@ internal sealed class SunstoneEventAdapter
         }
     }
 
-    private void TrySpawnRock(RockSlide slide, Vector3 aim, List<Vector3> used, float minimumDistance)
+    private bool TrySpawnRock(ResolvedSpawnPrefab prefab, float baseRadius, HashSet<int> usedPoints,
+        List<(Vector3 Position, float Radius)> used, float minimumDistance)
     {
         GameObject? rock = null;
         try
         {
-            if (!VanillaSpawnEffectResolver.TryGetVanillaPrefab(slide.rockPrefab, out ResolvedSpawnPrefab prefab)) return;
+            RockSlideRock template = prefab.Prefab.GetComponent<RockSlideRock>();
+            float size = UnityEngine.Random.Range(template.sizeRange.x, template.sizeRange.y);
+            // The stock size is present until LaunchRPC applies the sampled size.
+            float radius = baseRadius * Mathf.Max(1f, size);
             Vector3 position = default;
             bool found = false;
             for (int attempt = 0; attempt < 12; attempt++)
-                if (slide.TryGetSpawnPosition(used, out position) && FarEnough(position, minimumDistance)) { found = true; break; }
-            if (!found) return;
-            used.Add(position);
+            {
+                if (!_points.TryGetNavigablePosition(minimumDistance, usedPoints, out Vector3 floor, out _)) break;
+                // The general selector may relax distance on small maps. Rockfall
+                // never does: check the impact area and the actual spawn again.
+                if (!FarEnough(floor, minimumDistance) ||
+                    !RockfallPlacement.TryGetPosition(floor, radius, used, out position) ||
+                    !FarEnough(position, minimumDistance)) continue;
+                found = true;
+                break;
+            }
+            if (!found) return false;
             rock = SemiFunc.IsMultiplayer() ? PhotonNetwork.Instantiate(prefab.ResourcePath, position, UnityEngine.Random.rotation, 0)
                 : UnityEngine.Object.Instantiate(prefab.Prefab, position, UnityEngine.Random.rotation);
             rock.AddComponent<StagePhysicsEffectCarrierMarker>();
             RockSlideRock component = rock.GetComponent<RockSlideRock>();
-            Vector3 direction = (aim - position).normalized;
-            float size = UnityEngine.Random.Range(component.sizeRange.x, component.sizeRange.y);
+            Vector2 drift = UnityEngine.Random.insideUnitCircle * 0.25f;
+            Vector3 direction = new Vector3(drift.x, -1f, drift.y).normalized;
+            // Reliable server order keeps native initialization before native launch.
             if (SemiFunc.IsMultiplayer()) component.GetComponent<PhotonView>().RPC("LaunchRPC", RpcTarget.AllViaServer, direction, size);
             else component.Launch(direction, size);
+            used.Add((position, radius));
             _sources.Add(new Source(rock, StageEffect.Rockfall, Mathf.Min(_endsAt, Time.time + Mathf.Max(component.lifetime, component.despawnGracePeriod) + 2f)));
+            return true;
         }
-        catch (Exception error) { Warn(StageEffect.Rockfall, error); DeferredObjectCleanupQueue.Enqueue(rock); }
-    }
-
-    private static List<RockSlide> RockslideSources()
-    {
-        List<RockSlide> sources = new();
-        foreach (RockSlide slide in UnityEngine.Object.FindObjectsByType<RockSlide>(FindObjectsSortMode.None))
-            if (slide != null && slide.gameObject.scene.IsValid() && slide.gameObject.activeInHierarchy &&
-                !StagePhysicsEffectCarrierUtility.IsInternalCarrier(slide) &&
-                VanillaSpawnEffectResolver.TryGetVanillaPrefab(slide.rockPrefab, out ResolvedSpawnPrefab prefab) &&
-                prefab.Prefab.GetComponent<RockSlideRock>() != null &&
-                (!SemiFunc.IsMultiplayer() || (slide.GetComponent<PhotonView>() != null && slide.GetComponent<PhotonView>().ViewID > 0)))
-                sources.Add(slide);
-        return sources;
+        catch (Exception error) { Warn(StageEffect.Rockfall, error); DeferredObjectCleanupQueue.Enqueue(rock); return false; }
     }
 
     private static bool FarEnough(Vector3 point, float distance)

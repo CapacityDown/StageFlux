@@ -52,7 +52,7 @@ internal static class EventGuideCatalog
         StageEffect.PlayerSwap => "Exchanges two eligible living players' positions.",
         StageEffect.SharedPain => "Shares part of one player's damage with other living players.",
         StageEffect.RechargeCloud => "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.",
-        StageEffect.Rockfall => "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.",
+        StageEffect.Rockfall => "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.",
         StageEffect.ArcaneBurst => "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.",
         _ => "No event."
     };

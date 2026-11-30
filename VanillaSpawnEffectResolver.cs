@@ -83,6 +83,7 @@ internal sealed class VanillaSpawnEffectResolver
             StageEffect.GumballHypnosis => TryResolveGumball(out resolved),
             StageEffect.HealingAura => TryResolveHealingAura(out resolved),
             StageEffect.RechargeCloud => TryResolveValuableComponent<ValuableDesertEnergyCrystalChunk>(out resolved),
+            StageEffect.Rockfall => TryResolveRock(out resolved),
             StageEffect.ArcaneBurst => TryResolveValuableComponent<ValuableWizardCrystal>(out resolved),
             StageEffect.StarBarrage => TryResolveStarProjectile(out resolved),
             StageEffect.SpiderScare => TryResolveValuableComponent<ValuableSpiderPotion>(out resolved),
@@ -173,6 +174,22 @@ internal sealed class VanillaSpawnEffectResolver
             }
         }
         return enabled;
+    }
+
+    private static bool TryResolveRock(out ResolvedSpawnPrefab resolved)
+    {
+        // The stock Resources entry exists on every map, even when no RockSlide
+        // scene object was generated. Vanilla peers load the identical prefab.
+        GameObject prefab = Resources.Load<GameObject>(SunstoneEventPolicy.RockResourcePath);
+        if (prefab != null && prefab.GetComponent<RockSlideRock>() != null &&
+            prefab.GetComponent<PhysGrabObject>() != null && prefab.GetComponent<Rigidbody>() != null &&
+            prefab.GetComponent<Photon.Pun.PhotonView>() != null)
+        {
+            resolved = new ResolvedSpawnPrefab(prefab, SunstoneEventPolicy.RockResourcePath);
+            return true;
+        }
+        resolved = default;
+        return false;
     }
 
     private bool TryResolveItem(StageEffect effect, out ResolvedSpawnPrefab resolved)

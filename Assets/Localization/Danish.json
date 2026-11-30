@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Bytter placering på to egnede levende spillere.",
   "Shares part of one player's damage with other living players.": "Deler en del af én spillers skade med andre levende spillere.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Skaber midlertidige krystalskyer, der oplader batteridrevne genstande, som bringes ind i dem.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "Sender bølger af farlige sten fra eksisterende stenskred. Kun på baner med dette terræn.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "Lader farlige sten falde i bølger fra frie steder ovenfra på alle baner. Overfyldte steder og lave lofter springes over.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Skaber tilfældige lilla krystaludbrud, der kortvarigt roterer valgte mål i nærheden.",
   "Requires an available enemy on the stage.": "Kræver en tilgængelig fjende på banen.",
   "Could not save. Retry or cancel.": "Kunne ikke gemme. Prøv igen eller annuller."

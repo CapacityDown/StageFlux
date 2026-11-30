@@ -1,5 +1,8 @@
 # Sunstone event additions - Stage Flux 5.0.0
 
+Historical implementation record. The Rockfall map restriction described below
+was removed in build-251; see [the all-map validation](ROCKFALL_ALL_MAPS_VALIDATION.md).
+
 ## Scope
 
 - Added Recharge Cloud, Rockfall, and Arcane Burst; 49 events in total.

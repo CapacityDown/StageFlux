@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "يبدّل موضعي لاعبين حيين مؤهلين.",
   "Shares part of one player's damage with other living players.": "يوزّع جزءًا من ضرر أحد اللاعبين على بقية اللاعبين الأحياء.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "ينشئ سحبًا بلورية مؤقتة تشحن أدوات البطارية التي تُحمل إلى داخلها.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "يرسل موجات صخور خطرة من مواقع الانهيارات الموجودة. متاح فقط بمستويات فيها تلك التضاريس.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "يسقط موجات من الصخور الخطرة من أماكن مرتفعة خالية على أي خريطة. يتجنب الأماكن المزدحمة أو ذات الأسقف المنخفضة.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "ينشئ انفجارات بلورية بنفسجية عشوائية تدير الأهداف القريبة المختارة لفترة قصيرة.",
   "Requires an available enemy on the stage.": "يتطلب عدوًا متاحًا في المستوى.",
   "Could not save. Retry or cancel.": "تعذر الحفظ. أعد المحاولة أو ألغِ."

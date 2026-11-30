@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Меняет местами двух подходящих живых игроков.",
   "Shares part of one player's damage with other living players.": "Передаёт часть урона одного игрока другим живым игрокам.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Создаёт временные кристальные облака, заряжающие внесённые внутрь предметы с батареей.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "Вызывает волны опасных камней в существующих местах камнепада. Только на уровнях с такой местностью.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "Сбрасывает волны опасных камней из свободного пространства сверху на любой карте. Пропускает тесные места и низкие потолки.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Создаёт случайные всплески фиолетовых кристаллов, ненадолго вращающие выбранные цели поблизости.",
   "Requires an available enemy on the stage.": "Нужен доступный враг на уровне.",
   "Could not save. Retry or cancel.": "Не удалось сохранить. Повторите или отмените."

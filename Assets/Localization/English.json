@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Exchanges two eligible living players' positions.",
   "Shares part of one player's damage with other living players.": "Shares part of one player's damage with other living players.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.",
   "Requires an available enemy on the stage.": "Requires an available enemy on the stage.",
   "Could not save. Retry or cancel.": "Could not save. Retry or cancel."

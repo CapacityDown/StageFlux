@@ -81,7 +81,7 @@ All 49 events are listed below with their risk, default state, default chance, a
 | Player Swap | Medium | On | 6% | Exchanges two eligible living players' positions. |
 | Shared Pain | High | On | 6% | Shares part of one player's damage with other living players. |
 | Recharge Cloud | Low | On | 6% | Creates temporary crystal clouds that recharge nearby battery-powered items. |
-| Rockfall | High | On | 6% | Launches dangerous rocks from existing rockslide locations on supported stages. |
+| Rockfall | High | On | 6% | Drops waves of dangerous rocks from clear overhead positions on any map. |
 | Arcane Burst | High | On | 6% | Creates purple crystal bursts that briefly roll nearby selected targets. |
 
 ### Gameplay warnings
@@ -95,7 +95,7 @@ All 49 events are listed below with their risk, default state, default chance, a
 - Star Barrage, Traffic Shock, and Dangerous Valuables can damage or kill players and damage valuables.
 - Spider Scare displays the vanilla spider screen effect and follows the game's arachnophobia setting.
 - Roll and Void remain disabled by default.
-- Rockfall and Arcane Burst can cause fatal collisions. Rockfall is only selected on stages with suitable rockslide locations.
+- Rockfall and Arcane Burst can cause fatal collisions. Rockfall works on any map and skips locations without enough open space.
 - Shared Pain can endanger the whole team. Its default safety cap uses the host's latest health information; simultaneous damage can still kill players.
 - Player Swap changes your location, not the stage or extraction progress. It skips players who are holding something, crouching, airborne, or tumbling, and skips obstructed destinations.
 - All other events are enabled by default. Review their behavior and risks before playing.
@@ -487,7 +487,7 @@ Creates usable standard health packs and trackers/tools at random suitable stage
 
 Recharge Cloud places temporary charging crystals. Bring battery-powered items within about 3m to recharge them; more items share the available charge. Temporary crystals cannot be sold and disappear when their cloud or event ends. This event ignores `Targets`.
 
-Rockfall uses existing rockslide locations, with a warning before the rocks arrive. It is not selected on stages without these locations. The spawn-distance setting does not stop rocks from moving toward players afterwards. Only rocks created by this event are removed when it ends.
+Rockfall drops rocks from random overhead positions on any map; existing rockslide locations are not required. It checks floor space, ceilings, obstacles, and the configured player distance before spawning. Crowded or low-ceiling locations are skipped, so a wave may create fewer rocks. The spawn-distance setting does not stop rocks from moving toward players afterwards. Only rocks created by this event are removed when it ends; natural rockslides are unchanged.
 
 Arcane Burst creates purple crystal bursts at random locations. Selected targets within about 3m briefly receive Roll. It respects `Targets`, excludes temporary objects created by supported mods, and does not refresh a target while its previous burst effect is still active. Burst effects normally last 5–15 seconds, limited by the remaining event time.
 
@@ -659,7 +659,7 @@ Stage Fluxは、R.E.P.O.のステージに49種類のランダムイベントを
 | Player Swap | 中 | 有効 | 6% | 条件を満たす生存プレイヤー2人の位置が入れ替わります。 |
 | Shared Pain | 高 | 有効 | 6% | 1人が受けたダメージの一部を、ほかの生存プレイヤーも受けます。 |
 | Recharge Cloud | 低 | 有効 | 6% | 近くの電池式アイテムを充電する、一時的なクリスタルの雲を発生させます。 |
-| Rockfall | 高 | 有効 | 6% | 対応ステージの落石地点から危険な岩を繰り返し発生させます。 |
+| Rockfall | 高 | 有効 | 6% | 全マップの上方に空間がある地点から、危険な岩を繰り返し落とします。 |
 | Arcane Burst | 高 | 有効 | 6% | 紫水晶の魔法を噴出させ、近くの対象に短時間Rollを付与します。 |
 
 ### ゲームプレイ上の注意
@@ -673,7 +673,7 @@ Stage Fluxは、R.E.P.O.のステージに49種類のランダムイベントを
 - Star Barrage、Traffic Shock、Dangerous Valuablesはプレイヤーの死亡や貴重品の破損を引き起こす可能性があります。
 - Spider Scareはバニラの蜘蛛画面演出を表示し、ゲーム本体のクモ恐怖症設定に従います。
 - RollとVoidは引き続きデフォルトで無効です。
-- RockfallとArcane Burstは衝突や転落による死亡を引き起こす場合があります。Rockfallは対応する落石地点があるステージだけで抽選されます。
+- RockfallとArcane Burstは衝突や転落による死亡を引き起こす場合があります。Rockfallは全マップで発生し、十分な空間がない地点は避けます。
 - Shared Painはチーム全体を危険にさらします。デフォルトの致死回避はホストが把握している最新の体力を使用するため、同時に別のダメージを受けると死亡する可能性があります。
 - Player Swapは位置だけを交換し、ステージや納品状況を変更しません。物を持っている、しゃがんでいる、空中にいる、転倒しているプレイヤーや、移動先に障害物がある場合は対象から外します。
 - その他のイベントはすべてデフォルトで有効です。プレイ前に動作とリスクを確認してください。
@@ -1065,7 +1065,7 @@ Heavy Cargoは貴重品、Cosmetic Boxes、アイテム、武器の`Targets`設�
 
 Recharge Cloudは一時的な充電クリスタルを配置します。電池を使うアイテムを約3m以内へ運ぶと充電でき、複数のアイテムがある場合は充電量を分け合います。充電クリスタルは売却できず、雲の寿命またはイベント終了時に消えます。`Targets`を無視します。
 
-Rockfallは、既存の落石地点から前兆音の後に岩を発生させます。落石地点がないステージでは抽選されません。発生距離を離しても、その後の岩の接近を防ぐものではありません。終了時に消すのは、このイベントが生成した岩だけです。
+Rockfallは全マップのランダムな地点の上方から岩を落とします。既存の落石地点は不要です。床や天井、障害物、設定したプレイヤーとの距離を確認し、物が多い場所や天井が低い場所は避けるため、実際の発生数が少なくなる場合があります。発生距離を離しても、その後の岩の接近を防ぐものではありません。終了時に消すのは、このイベントが生成した岩だけです。自然発生の落石には影響しません。
 
 Arcane Burstはランダム地点で紫水晶の魔法を噴出させ、約3m以内の対象に短時間Rollを付与します。`Targets`に従い、対応MODの内部オブジェクトを除外します。前回の魔法が継続中の対象へ重ねがけは行いません。効果は通常5～15秒ですが、イベントの残り時間を超えないよう短縮します。
 

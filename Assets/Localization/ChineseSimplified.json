@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "交换两名符合条件的存活玩家的位置。",
   "Shares part of one player's damage with other living players.": "让其他存活玩家分担某名玩家受到的部分伤害。",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "生成临时水晶云，为附近的电池物品充电。将物品带入云中即可充电。",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "从现有落石地点释放多波危险岩石。仅限有落石地形的关卡。",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "在任意地图上，从上方空旷处反复落下危险岩石。会跳过拥挤或天花板过低的地点。",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "在随机位置产生紫色水晶爆发，使附近选定目标短暂翻滚。",
   "Requires an available enemy on the stage.": "需要关卡中有可用敌人。",
   "Could not save. Retry or cancel.": "无法保存。请重试或取消。"

@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Vaihtaa kahden sopivan elossa olevan pelaajan paikat.",
   "Shares part of one player's damage with other living players.": "Jakaa osan yhden pelaajan saamasta vahingosta muille elossa oleville pelaajille.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Luo väliaikaisia kristallipilviä, jotka lataavat sisään tuotuja akkuesineitä.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "Lähettää vaarallisia kiviaallokkoja olemassa olevista kivivyörypaikoista. Vain kentillä, joissa on sopiva maasto.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "Pudottaa vaarallisia kiviä aaltoina vapaista yläpuolisista kohdista kaikilla kartoilla. Ahtaat ja matalakattoiset paikat ohitetaan.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Luo satunnaisia violetteja kristallipurkauksia, jotka pyörittävät läheisiä valittuja kohteita hetken.",
   "Requires an available enemy on the stage.": "Vaatii kentällä käytettävissä olevan vihollisen.",
   "Could not save. Retry or cancel.": "Tallennus epäonnistui. Yritä uudelleen tai peruuta."

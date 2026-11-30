@@ -123,7 +123,6 @@ internal sealed class EventMenuState : MonoBehaviourPunCallbacks
                 !_config.IsEffectSelectable(effect) ? "Not selected: chance is zero or required event types are disabled." :
                 _config.StageActivationChancePercent.Value <= 0 ? "Not selected: stage activation chance is zero." :
                 "Enabled for draws, subject to stage conditions, available targets, combinations, and the simultaneous-event limit.";
-            if (effect == StageEffect.Rockfall) eligibility += " Requires rockslide terrain.";
             if (effect == StageEffect.PlayerSwap) eligibility += " Requires two eligible living players.";
             if (effect == StageEffect.EnemyWave) eligibility += " Requires an available enemy on the stage.";
             result.Add((long)effect, new EventGuideDetails(text.ToString(), eligibility));

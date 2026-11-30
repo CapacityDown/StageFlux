@@ -165,7 +165,7 @@
   "Exchanges two eligible living players' positions.": "Troca a posição de dois jogadores vivos elegíveis.",
   "Shares part of one player's damage with other living players.": "Compartilha parte do dano de um jogador com outros jogadores vivos.",
   "Creates temporary crystal clouds that recharge nearby battery-powered items. Bring items into the clouds to charge them.": "Cria nuvens de cristal temporárias que recarregam itens com bateria levados para dentro delas.",
-  "Sends waves of dangerous rocks from existing rockslide locations. Only available on stages with rockslide terrain.": "Desencadeia ondas de pedras perigosas em locais de deslizamento existentes. Apenas em fases com esse terreno.",
+  "Drops waves of dangerous rocks from clear overhead positions on any map. Crowded or low-ceiling locations are skipped.": "Derruba ondas de pedras perigosas de pontos livres acima do chão em qualquer mapa. Evita locais cheios ou com teto baixo.",
   "Creates purple crystal bursts at random locations, briefly rolling nearby selected targets.": "Cria explosões aleatórias de cristal roxo que fazem os alvos próximos selecionados girarem brevemente.",
   "Requires an available enemy on the stage.": "Requer um inimigo disponível na fase.",
   "Could not save. Retry or cancel.": "Não foi possível salvar. Tente novamente ou cancele."

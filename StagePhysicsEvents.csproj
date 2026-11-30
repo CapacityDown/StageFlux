@@ -86,6 +86,7 @@
     <Compile Include="SunstoneEventConfig.cs" />
     <Compile Include="SunstoneEventAdapter.cs" />
     <Compile Include="SunstoneEventPolicy.cs" />
+    <Compile Include="RockfallPlacement.cs" />
     <Compile Include="ExtendedEventPolicy.cs" />
     <Compile Include="ExtendedEventAdapter.cs" />
     <Compile Include="ExtendedEventPatches.cs" />
